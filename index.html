@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKYANUS | EXCLUSIVE HUB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Syne:wght@800&family=Unbounded:wght@300;900&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --cyan: #00f2fe; 
+            --blue: #0047ff;
+            --deep: #010409; 
+            --accent: #00f2fe;
+            --card-bg: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(0, 242, 254, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        
+        body { 
+            background: var(--deep); 
+            color: #fff; 
+            font-family: 'Unbounded', sans-serif; 
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* PREMIUM ARKA PLAN (AKIŞKAN DİNAMİK DALGALAR VE YILDIZLAR) */
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -2; filter: blur(1px); }
+        #wave-canvas { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.3; }
+
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, transparent 0%, #000 100%);
+            z-index: -1;
+        }
+
+        /* HEADER */
+        .header { margin-top: 10vh; text-align: center; position: relative; z-index: 10; }
+        .header h1 {
+            font-family: 'Syne', sans-serif; font-size: clamp(3rem, 15vw, 10rem);
+            line-height: 0.8; letter-spacing: -5px;
+            background: linear-gradient(to bottom, #fff 0%, var(--cyan) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 30px rgba(0, 242, 254, 0.4));
+            margin-bottom: 20px;
+        }
+        
+        .premium-badge {
+            font-family: 'Orbitron'; color: var(--cyan); letter-spacing: 8px;
+            font-size: 0.7rem; text-transform: uppercase; border: 1px solid var(--cyan);
+            padding: 7px 20px; border-radius: 50px; display: inline-block;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            text-shadow: 0 0 5px var(--cyan);
+        }
+
+        /* LIVE STATUS PANEL (ASLA KAYMAZ, HATA VERMEZ) */
+        .status-box {
+            background: rgba(255, 255, 255, 0.01);
+            backdrop-filter: blur(25px);
+            border: 2px solid var(--glass-border);
+            padding: 30px; border-radius: 40px; margin: 60px 0;
+            width: 90%; max-width: 700px; text-align: center;
+            position: relative; transition: 0.4s;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+        .status-box:hover { border-color: var(--cyan); box-shadow: 0 0 50px rgba(0, 242, 254, 0.15); }
+        
+        #gt-banner { 
+            width: 100%; border-radius: 15px; 
+            filter: hue-rotate(185deg) brightness(1.1) contrast(1.1);
+        }
+
+        /* AUTO REFRESH SYNC BAR */
+        .sync-wrapper { display: flex; align-items: center; justify-content: center; margin-top: 20px; gap: 10px; }
+        .sync-text { font-family: 'Orbitron'; font-size: 0.6rem; color: var(--cyan); opacity: 0.7; letter-spacing: 2px; }
+        .sync-bar { width: 150px; height: 3px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; }
+        #sync-inner { height: 100%; width: 100%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); transition: width 0.1s linear; }
+
+        /* FEATURE GRID (4 KUTUCUK) */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px; width: 90%; max-width: 1200px; margin-bottom: 80px;
+        }
+        .f-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            border: 1px solid rgba(255,255,255,0.05); padding: 40px 30px; border-radius: 35px;
+            text-align: left; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden;
+        }
+        .f-card:hover {
+            transform: translateY(-15px); border-color: var(--cyan);
+            background: rgba(0, 242, 254, 0.03);
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.1);
+        }
+        .f-card i { color: var(--cyan); font-size: 2rem; margin-bottom: 25px; display: block; text-shadow: 0 0 10px var(--cyan); }
+        .f-card h3 { font-family: 'Orbitron'; font-size: 0.85rem; margin-bottom: 15px; letter-spacing: 2px; color: #fff; }
+        .f-card p { font-family: 'Inter'; font-size: 0.95rem; color: #888; line-height: 1.8; font-weight: 300; }
+
+        /* MEGA CTA BUTTON */
+        .cta-btn {
+            background: #fff; color: #000; padding: 25px 90px; border-radius: 20px;
+            text-decoration: none; font-family: 'Syne', sans-serif; font-weight: 900; 
+            font-size: 1.6rem; transition: 0.4s; margin-bottom: 100px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5); text-transform: uppercase;
+            letter-spacing: 2px; z-index: 10;
+        }
+        .cta-btn:hover { background: var(--cyan); box-shadow: 0 0 60px var(--cyan); transform: scale(1.05); }
+
+        @media (max-width: 700px) {
+            .header h1 { font-size: 4.5rem; }
+            .f-card { text-align: center; }
+            .features { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <canvas id="wave-canvas"></canvas>
+    <div class="bg-overlay"></div>
+
+    <header class="header">
+        <span class="premium-badge">EST. 2020</span>
+        <h1>OKYANUS</h1>
+    </header>
+
+    <div class="status-box">
+        <div style="font-family:'Orbitron'; font-size:0.6rem; color:var(--cyan); margin-bottom:15px; letter-spacing:5px;">LIVE SERVER STATUS</div>
+        <img id="gt-banner" src="https://cache.gametracker.com/server_info/185.193.165.148:27015/b_560_95_1_ffffff_000000_000000_000000.png" alt="Okyanus JB">
+        <div class="sync-wrapper">
+            <span class="sync-text">SYNCING LIVE DATA</span>
+            <div class="sync-bar"><div id="sync-inner"></div></div>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="f-card">
+            <i>🛡️</i>
+            <h3>AKTİF YETKİLİLER</h3>
+            <p>7/24 aktif, adalet odaklı ve oyuncu haklarını koruyan profesyonel yönetim kadrosu.</p>
+        </div>
+        <div class="f-card">
+            <i>🤝</i>
+            <h3>AİLE ORTAMI</h3>
+            <p>Küfürden ve toksiklikten arındırılmış, saygının ön planda olduğu samimi bir dostluk ortamı.</p>
+        </div>
+        <div class="f-card">
+            <i>⚡</i>
+            <h3>64 TICK PERFORMANCE</h3>
+            <p>Gecikmesiz, tam optimize edilmiş sunucu altyapısıyla en akıcı Jailbreak deneyimi.</p>
+        </div>
+        <div class="f-card">
+            <i>💎</i>
+            <h3>ÖZEL MARKET</h3>
+            <p>Okyanus'a özel skinler, bıçaklar ve benzersiz oyun içi sistemlerle karakterini özelleştir.</p>
+        </div>
+    </div>
+
+    <a href="steam://connect/185.193.165.148:27015" class="cta-btn">HEMEN BAĞLAN</a>
+
+    <script>
+        // PREMIUM BANNER REFRESHER
+        const banner = document.getElementById('gt-banner');
+        const syncBar = document.getElementById('sync-inner');
+        let timeLeft = 100;
+
+        function updateStatus() {
+            timeLeft -= 0.33; // Yaklaşık 30 saniyede bir yeniler
+            syncBar.style.width = timeLeft + "%";
+            
+            if(timeLeft <= 0) {
+                const ts = new Date().getTime();
+                banner.src = `https://cache.gametracker.com/server_info/185.193.165.148:27015/b_560_95_1_ffffff_000000_000000_000000.png?t=${ts}`;
+                timeLeft = 100;
+            }
+            requestAnimationFrame(updateStatus);
+        }
+        updateStatus();
+
+        // PREMIUM ARKA PLAN (SİBER OKYANUS VE DALGALAR)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        const waveCanvas = document.getElementById('wave-canvas');
+        const waveCtx = waveCanvas.getContext('2d');
+        let w, h, stars = [], offset = 0;
+
+        function init() {
+            w = canvas.width = waveCanvas.width = window.innerWidth;
+            h = canvas.height = waveCanvas.height = window.innerHeight;
+            stars = [];
+            for(let i=0; i<150; i++) {
+                stars.push({
+                    x: Math.random() * w, y: Math.random() * h,
+                    r: Math.random() * 1.5 + 0.5,
+                    o: Math.random(), s: Math.random() * 0.5 - 0.25
+                });
+            }
+        }
+
+        function drawBackground() {
+            ctx.fillStyle = '#010409';
+            ctx.fillRect(0, 0, w, h);
+            
+            stars.forEach(s => {
+                s.x += s.s; s.y += s.s;
+                if(s.x > w || s.x < 0) s.x = Math.random()*w;
+                if(s.y > h || s.y < 0) s.y = Math.random()*h;
+                ctx.fillStyle = `rgba(0, 242, 254, ${s.o})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+                ctx.fill();
+            });
+            requestAnimationFrame(drawBackground);
+        }
+
+        function drawWaves() {
+            waveCtx.clearRect(0, 0, w, h);
+            waveCtx.beginPath();
+            waveCtx.strokeStyle = 'rgba(0, 242, 254, 0.2)';
+            waveCtx.lineWidth = 1;
+
+            for (let i = 0; i < 4; i++) {
+                waveCtx.moveTo(0, h / 2);
+                for (let x = 0; x < w; x++) {
+                    let y = h / 2 + Math.sin(x * (0.001 + i * 0.0005) + offset) * (70 + i * 30);
+                    waveCtx.lineTo(x, y);
+                }
+            }
+            waveCtx.stroke();
+            offset += 0.005;
+            requestAnimationFrame(drawWaves);
+        }
+
+        window.addEventListener('resize', init);
+        init(); drawBackground(); drawWaves();
+    </script>
+</body>
+</html>
